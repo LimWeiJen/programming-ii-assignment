@@ -1,0 +1,9 @@
+1|2026-12-13|PENDING|Request submitted: programming assignment too hard
+1|2026-12-13|CANCELLED|Request cancelled by requester
+2|2026-12-13|PENDING|Request submitted: Programming Assignment Too Hard
+2|2026-12-13|IN_PROGRESS|Assigned to Technician LimWeiJen (ID: 2)
+2|2026-12-13|COMPLETED|Status updated to COMPLETED by Technician LimWeiJen
+3|2026-12-13|PENDING|Request submitted: I want the technician to add a repair note to this request
+3|2026-12-13|IN_PROGRESS|Assigned to Technician LimWeiJen (ID: 2)
+3|2026-12-13|IN_PROGRESS|Here I am adding a repair note
+3|2026-12-13|COMPLETED|Status updated to COMPLETED by Technician LimWeiJen
