@@ -2,15 +2,7 @@ import os
 import sys
 import shutil
 import subprocess
-from typing import List, Tuple, Dict, Any
-
-GREEN = "\033[92m"
-RED = "\033[91m"
-YELLOW = "\033[93m"
-BLUE = "\033[94m"
-CYAN = "\033[96m"
-BOLD = "\033[1m"
-RESET = "\033[0m"
+from typing import List, Tuple
 
 EXE_NAME = "main.exe"
 DATA_DIR = "data"
@@ -98,14 +90,11 @@ class SCFMSTestSuite:
 
     def record(self, category: str, name: str, passed: bool, message: str = "", details: str = ""):
         self.results.append(TestResult(category, name, passed, message, details))
-        status_str = f"{GREEN}[PASS]{RESET}" if passed else f"{RED}[FAIL]{RESET}"
+        status_str = f"PASS" if passed else f"FAIL"
         print(f"  {status_str} {name}: {message}")
         if not passed and details:
-            print(f"         {YELLOW}Output snippet: {details[:160]}...{RESET}")
+            print(f"         Output snippet: {details[:160]}...")
 
-    # =========================================================================
-    # Group 1: Authentication & Role Gatekeeping
-    # =========================================================================
     def test_manager_auth_valid(self):
         inputs = ["1", "admin@gmail.com", "admin", "0", "0"]
         ret, out, err = run_app(inputs)
@@ -148,9 +137,6 @@ class SCFMSTestSuite:
         self.record("Authentication", "Requester Non-Existent User Login Guard", passed,
                     "Rejected non-existent requester credentials" if passed else "Failed non-existent user check", out)
 
-    # =========================================================================
-    # Group 2: Requester Operations
-    # =========================================================================
     def test_requester_sign_up(self):
         inputs = ["3", "2", "Charlie Brown", "charlie@campus.edu", "charlie999", "0", "0"]
         ret, out, err = run_app(inputs)
@@ -231,9 +217,6 @@ class SCFMSTestSuite:
         self.record("Exception Handling", "Cancel Already-Cancelled Request Guard", passed,
                     "Safely informed user request is already cancelled" if passed else "Allowed re-cancelling", out)
 
-    # =========================================================================
-    # Group 3: Facility Manager Operations
-    # =========================================================================
     def test_manager_view_and_add_technician(self):
         inputs = [
             "1", "admin@gmail.com", "admin",
@@ -294,7 +277,6 @@ class SCFMSTestSuite:
                     "Rejected non-existent technician ID" if passed else "Failed to reject invalid technician ID", out)
 
     def test_manager_assign_empty_queue_guard(self):
-        # Empty the queue by removing pending requests in requests.txt
         with open(os.path.join(DATA_DIR, "requests.txt"), "w", encoding="utf-8") as f:
             f.write("1|1|1|Engineering_Block_A|Electrical|Flickering lights|IN_PROGRESS|2026-11-01|2026-11-10|Inspected panel\n")
             f.write("3|1|2|Student_Center|Furniture|Broken chair|COMPLETED|2026-10-20|2026-10-25|Replaced chair\n")
@@ -347,9 +329,6 @@ class SCFMSTestSuite:
         self.record("Data Structures (Linked List)", "Service History Audit Trail (Linked List)", passed,
                     "Displays formatted service history change logs" if passed else "Service history view failed", out)
 
-    # =========================================================================
-    # Group 4: Technician Operations
-    # =========================================================================
     def test_technician_view_assigned_requests(self):
         inputs = ["2", "dave@tech.edu", "tech123", "1", "0", "0"]
         ret, out, err = run_app(inputs)
@@ -387,9 +366,6 @@ class SCFMSTestSuite:
         self.record("Exception Handling", "Update Completed Request Guard", passed,
                     "Blocked updating already completed request" if passed else "Allowed update on completed request", out)
 
-    # =========================================================================
-    # Group 5: Persistence & Edge Cases
-    # =========================================================================
     def test_data_persistence_across_restarts(self):
         secret_marker = "Unique_Fault_Code_X99"
         inputs_session1 = [
@@ -399,7 +375,6 @@ class SCFMSTestSuite:
         ]
         ret1, out1, err1 = run_app(inputs_session1)
 
-        # In session 2, manager reviews requests and views details of request #4
         inputs_session2 = [
             "1", "admin@gmail.com", "admin",
             "5", "1", "4", "0", "0"
@@ -424,14 +399,8 @@ class SCFMSTestSuite:
                     "Safely detected non-numeric input" if passed else "Failed non-numeric error check", out)
 
     def run_all(self):
-        print(f"\n{BOLD}{CYAN}========================================================================{RESET}")
-        print(f"{BOLD}{CYAN}   SCFMS Automated Test Suite (KIE1008 Programming II Compliance)   {RESET}")
-        print(f"{BOLD}{CYAN}========================================================================{RESET}\n")
-
         self.backup.backup()
         try:
-            # Group 1: Authentication & Role Gatekeeping
-            print(f"{BOLD}--- 1. Authentication & Role Gatekeeping ---{RESET}")
             self.backup.reset_to_clean_state()
             self.test_manager_auth_valid()
             self.test_manager_auth_invalid()
@@ -440,8 +409,6 @@ class SCFMSTestSuite:
             self.test_technician_auth_invalid()
             self.test_requester_auth_invalid()
 
-            # Group 2: Requester Functionalities
-            print(f"\n{BOLD}--- 2. Requester Operations ---{RESET}")
             self.backup.reset_to_clean_state()
             self.test_requester_sign_up()
             self.test_requester_sign_up_duplicate_email()
@@ -453,8 +420,6 @@ class SCFMSTestSuite:
             self.test_requester_cancel_completed_request_guard()
             self.test_requester_cancel_already_cancelled_guard()
 
-            # Group 3: Facility Manager Operations
-            print(f"\n{BOLD}--- 3. Facility Manager Operations ---{RESET}")
             self.backup.reset_to_clean_state()
             self.test_manager_view_and_add_technician()
             self.test_manager_remove_technician()
@@ -472,8 +437,6 @@ class SCFMSTestSuite:
             self.test_manager_review_filter_requests()
             self.test_manager_view_service_history_linked_list()
 
-            # Group 4: Technician Operations
-            print(f"\n{BOLD}--- 4. Technician Operations ---{RESET}")
             self.backup.reset_to_clean_state()
             self.test_technician_view_assigned_requests()
             self.test_technician_update_status_and_history()
@@ -481,8 +444,6 @@ class SCFMSTestSuite:
             self.test_technician_add_repair_notes()
             self.test_technician_update_already_completed_guard()
 
-            # Group 5: Persistence & Robustness
-            print(f"\n{BOLD}--- 5. Persistence & Error Handling ---{RESET}")
             self.backup.reset_to_clean_state()
             self.test_data_persistence_across_restarts()
             self.test_invalid_menu_role_bounds_handling()
@@ -490,21 +451,14 @@ class SCFMSTestSuite:
 
         finally:
             self.backup.restore()
-            print(f"\n{CYAN}[Info] Restored user's original data directory.{RESET}")
 
-        # Summary
         total = len(self.results)
         passed = sum(1 for r in self.results if r.passed)
         failed = total - passed
 
-        print(f"\n{BOLD}{CYAN}========================================================================{RESET}")
-        print(f"{BOLD}Test Execution Summary:{RESET}")
         print(f"  Total Test Cases : {total}")
-        print(f"  Passed           : {GREEN}{passed}{RESET}")
-        print(f"  Failed           : {RED if failed else GREEN}{failed}{RESET}")
-        pass_rate = (passed / total) * 100 if total > 0 else 0
-        print(f"  Compliance Score : {BOLD}{pass_rate:.1f}%{RESET}")
-        print(f"{BOLD}{CYAN}========================================================================{RESET}\n")
+        print(f"  Passed           : {passed}")
+        print(f"  Failed           : {failed}")
         return failed == 0
 
 if __name__ == "__main__":
